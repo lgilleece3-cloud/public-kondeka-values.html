@@ -1,0 +1,417 @@
+<!-- path: public/kondeka-values.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Kondeka Values — Political Alignment Quiz</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{--bg:#0f1115;--panel:#161a22;--soft:#1e2430;--text:#e7ecf1;--muted:#aab3bf;--accent:#7aa2f7;--danger:#f7768e;--ok:#9ece6a;--warn:#e0af68}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#0c0f14, #10141b 40%, #0f1115);color:var(--text)}
+    .wrap{max-width:960px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:36px;height:36px;border-radius:12px;background:radial-gradient(circle at 30% 30%, #7aa2f7, #8bd5f7 40%, #161a22 70%);box-shadow:0 0 0 2px #223, 0 6px 20px #0a0d12}
+    h1{font-size:20px;margin:0}
+    .card{background:var(--panel);border:1px solid #22293a;border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .muted{color:var(--muted)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    button{cursor:pointer;border:0;border-radius:12px;padding:12px 14px;background:var(--soft);color:var(--text);font-weight:600}
+    button:hover{filter:brightness(1.05)}
+    .primary{background:var(--accent);color:#0a0d12}
+    .danger{background:var(--danger);color:#0a0d12}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    .qnum{font-size:14px;color:var(--muted)}
+    .qtext{font-size:20px;line-height:1.45}
+    .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+    .pill{padding:12px;border-radius:10px;text-align:center;background:#1a2030}
+    .footer{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .progress{height:8px;background:#1b2130;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#7aa2f7,#9ece6a)}
+    .hidden{display:none}
+    .axes{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:720px){.axes{grid-template-columns:1fr 1fr}}
+    .axis{background:#131824;border:1px solid #20283a;border-radius:14px;padding:14px}
+    .axis h3{margin:0 0 8px 0;font-size:14px;letter-spacing:.3px;color:#cfd6e4}
+    .barrow{display:flex;gap:10px;align-items:center}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;background:#1a2233;color:#cbd3e1;border:1px solid #293349}
+    .barwrap{flex:1;height:12px;background:#0f1420;border-radius:999px;overflow:hidden}
+    .barL,.barR{height:100%}
+    .barL{background:linear-gradient(90deg,#f7768e,#e0af68)}
+    .barR{background:linear-gradient(90deg,#7aa2f7,#9ece6a)}
+    .row{display:flex;align-items:center;gap:8px}
+    .resPanel{display:grid;grid-template-columns:1fr;gap:16px}
+    .hero{display:grid;gap:10px}
+    .hero h2{margin:0;font-size:22px}
+    .small{font-size:12px;color:var(--muted)}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+    a{color:var(--accent);text-decoration:none}
+    .badge{display:inline-flex;gap:8px;align-items:center;padding:10px 12px;border-radius:999px;background:#121826;border:1px solid #263048}
+    .cols{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:860px){.resPanel{grid-template-columns:1.1fr .9fr}.cols{grid-template-columns:1fr 1fr}}
+    .sep{height:1px;background:#20283a;margin:10px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Kondeka Values</h1>
+          <div class="muted">A faction & ideology quiz for the Republic of Kondeka</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btn-restart" class="danger" title="Restart quiz">Restart</button>
+        <button id="btn-share" class="primary" title="Copy shareable link">Share</button>
+      </div>
+    </header>
+
+    <main class="grid" id="quiz-view">
+      <section class="card">
+        <div class="qnum" id="qnum">Question 1 of 36</div>
+        <div class="qtext" id="qtext">Loading…</div>
+        <div class="scale">
+          <button class="pill" data-choice="2">Strongly Agree</button>
+          <button class="pill" data-choice="1">Agree</button>
+          <button class="pill" data-choice="0">Neutral/Unsure</button>
+          <button class="pill" data-choice="-1">Disagree</button>
+          <button class="pill" data-choice="-2">Strongly Disagree</button>
+        </div>
+        <div class="footer">
+          <button id="btn-back">Back</button>
+          <div class="progress" style="flex:1">
+            <div class="bar" id="pbar"></div>
+          </div>
+          <div class="muted mono" id="pct">0%</div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="hero">
+          <h2>Axes</h2>
+          <div class="small">Each item shifts two ends of an axis. Balanced answers trend to 50/50.</div>
+        </div>
+        <div class="sep"></div>
+        <div class="axes" id="axes-preview"></div>
+      </aside>
+    </main>
+
+    <section id="result-view" class="card hidden">
+      <div class="resPanel">
+        <div>
+          <div class="hero">
+            <h2>Your Kondeka Alignment</h2>
+            <div class="small">Six axes + closest factional “match”.</div>
+          </div>
+          <div class="sep"></div>
+          <div class="cols" id="axes-bars"></div>
+        </div>
+        <div>
+          <div class="hero">
+            <h2>Closest Match</h2>
+            <div class="small">Based on vector similarity to notable figures/factions.</div>
+          </div>
+          <div class="sep"></div>
+          <div id="closest" class="grid"></div>
+          <div class="sep"></div>
+          <div class="small">
+            Built in the style of AmericanValues-2. For lore context: Triadic Order, Primarch, Chancellor (Kondeka Wiki).
+          </div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="controls">
+        <button class="primary" id="btn-retake">Retake</button>
+        <button id="btn-copyvec">Copy result vector</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // WHY: All config here for easy tweaking.
+    const AXES = [
+      { key:"species", left:"Elven Supremacy", right:"Multicultural Integration", tagL:"Supremacy", tagR:"Integration" },
+      { key:"state",   left:"Primarch/Chancellor Centralism", right:"Senatorial/Localism", tagL:"Centralism", tagR:"Localism" },
+      { key:"econ",    left:"Guild–Merchant Oligarchy", right:"Land Reform / Commons", tagL:"Merchant Olig.", tagR:"Land Reform" },
+      { key:"civic",   left:"Republican Loyalism", right:"Neo-Monarchism", tagL:"Loyalist", tagR:"Neo-Monarch" },
+      { key:"mil",     left:"Triadic Militarism", right:"Mercenary & Civil Checks", tagL:"Militarism", tagR:"Civil Checks" },
+      { key:"culture", left:"Triadic Traditionalism", right:"Secular Pluralism", tagL:"Triadic", tagR:"Secular" },
+    ];
+
+    // 36 items: 6 per axis. weight: +1 pushes to RIGHT, -1 pushes to LEFT.
+    const QUESTIONS = [
+      // Species Order
+      { t:"The Republic must preserve a clear elven character in law and custom.", a:"species", w:-1 },
+      { t:"Non-elves should be eligible for high office without special restrictions.", a:"species", w:+1 },
+      { t:"Intermarriage and mixed districts threaten social cohesion.", a:"species", w:-1 },
+      { t:"State services should be language- and species-neutral.", a:"species", w:+1 },
+      { t:"The Triad must remain a protector of elven primacy.", a:"species", w:-1 },
+      { t:"Citizenship should be one and the same for elves, humans, and orcs.", a:"species", w:+1 },
+
+      // State Structure
+      { t:"In crises, the Primarch should wield broad emergency powers.", a:"state", w:-1 },
+      { t:"The Unitary Senate should override executive vetoes more easily.", a:"state", w:+1 },
+      { t:"A strong Chancellor is essential even at the cost of senatorial friction.", a:"state", w:-1 },
+      { t:"Guild charters and communes deserve greater autonomy from the capital.", a:"state", w:+1 },
+      { t:"Appointments like the Captain-General should remain at the Chancellor’s discretion.", a:"state", w:-1 },
+      { t:"Local courts, not the Triarchal Court, should decide most disputes.", a:"state", w:+1 },
+
+      // Economic Order
+      { t:"Merchant houses and guilds know best how to manage the economy.", a:"econ", w:-1 },
+      { t:"Redistribution of estates is needed to break oligarchic power.", a:"econ", w:+1 },
+      { t:"Tariffs and monopolies that favor chartered houses are acceptable.", a:"econ", w:-1 },
+      { t:"Commoners should have access to land via caps or taxes on large holdings.", a:"econ", w:+1 },
+      { t:"Public contracts should primarily go to established houses.", a:"econ", w:-1 },
+      { t:"Break up cartels; encourage smallholders and co-ops.", a:"econ", w:+1 },
+
+      // Civic Identity
+      { t:"The republican constitution must be defended against restorationists.", a:"civic", w:-1 },
+      { t:"A restored monarchy could unify the realm better than the Senate.", a:"civic", w:+1 },
+      { t:"Symbols of the old monarchy should be discouraged in public life.", a:"civic", w:-1 },
+      { t:"The Primarch should yield to a crowned sovereign selected by tradition.", a:"civic", w:+1 },
+      { t:"Loyalty to the Chancellor is loyalty to the Republic.", a:"civic", w:-1 },
+      { t:"Human support for a neo-monarchy deserves a political path.", a:"civic", w:+1 },
+
+      // Military Doctrine
+      { t:"Expand the Triadic Order as a permanent standing army.", a:"mil", w:-1 },
+      { t:"Relying on mercenaries with civilian oversight prevents militarism.", a:"mil", w:+1 },
+      { t:"Centralized battle planning should outweigh local commanders.", a:"mil", w:-1 },
+      { t:"Integrate non-elves into command to broaden the talent pool.", a:"mil", w:+1 },
+      { t:"The Chancellor should appoint and dismiss top commanders freely.", a:"mil", w:-1 },
+      { t:"War powers must require senatorial approval except in invasion.", a:"mil", w:+1 },
+
+      // Cultural Law
+      { t:"Triadic religious law should inform civil legislation.", a:"culture", w:-1 },
+      { t:"Abolish the lingering triadic privileges in law.", a:"culture", w:+1 },
+      { t:"Traditional elven customs should receive state preference.", a:"culture", w:-1 },
+      { t:"Festivals and education should reflect all peoples equally.", a:"culture", w:+1 },
+      { t:"Blasphemy against the Triad should be sanctioned.", a:"culture", w:-1 },
+      { t:"The state must be secular to guarantee equal dignity.", a:"culture", w:+1 },
+    ];
+
+    // Character/faction vectors on the same six axes (left=0, right=100).
+    // NOTE (why): Approximations based on user brief + wiki roles; tune as lore evolves.
+    const FIGURES = [
+      { name:"Ilyndor Odris (Confed Commander)", vec:{species:15,state:30,econ:25,civic:20,mil:25,culture:20},
+        blurb:"Elven-first commander of the Confederation for Land & Commerce; centralized executive, guild-aligned." },
+      { name:"Elyndor Luthien (Confed General, moderate)", vec:{species:25,state:35,econ:35,civic:25,mil:30,culture:30},
+        blurb:"Confederate general with comparatively moderate stance; still pro-Triadic precedence." },
+      { name:"Aerith Luthien (Confed hardliner)", vec:{species:2,state:25,econ:20,civic:15,mil:25,culture:15},
+        blurb:"Merchant-noble power; extreme supremacism; heavy guild favoritism." },
+      { name:"Chancellor Drazyn Vorynthar (Loyalist)", vec:{species:70,state:55,econ:55,civic:20,mil:55,culture:55},
+        blurb:"Moderately reformist republican; gradual integration and institutional balance." },
+      { name:"Inikriina Aurelith (Integrationist)", vec:{species:95,state:65,econ:60,civic:35,mil:65,culture:90},
+        blurb:"Abolish triadic privileges; full multicultural model; secular pluralism." },
+      { name:"Ogbad Skullmuncher (Loyalist general)", vec:{species:80,state:60,econ:55,civic:25,mil:70,culture:65},
+        blurb:"Non-elf commander symbolizing integration within Loyalist framework." },
+      { name:"Lorian Aurelith (Confed w/ land reform lean)", vec:{species:20,state:35,econ:60,civic:20,mil:35,culture:30},
+        blurb:"Supremacist lean but favors some land reform; hybrid economic stance." },
+      { name:"Haelin Aurelith (Triadic Reform)", vec:{species:45,state:45,econ:45,civic:25,mil:45,culture:40},
+        blurb:"Integrate orcs, not humans; selective reform within Triadic frame." },
+      { name:"Evander Astraea (Neo-Monarchist)", vec:{species:55,state:40,econ:45,civic:90,mil:50,culture:55},
+        blurb:"Restorationist current popular among humans; monarchic civic identity." },
+    ];
+
+    // Ideology buckets from vectors (simple rule-based).
+    function labelIdeology(v){
+      // Rules check the dominant ends
+      const L = (k)=>100-v[k], R=(k)=>v[k];
+      if(L("species")>75 && L("culture")>70) return "Confederation Hardliner";
+      if(L("species")>60 && R("econ")>55) return "Confed Reformist (Land-Populist)";
+      if(R("species")>75 && R("culture")>75) return "Integrationist Secular";
+      if(R("species")>65 && R("state")>55) return "Loyalist Integrationist";
+      if(L("civic")>70 && L("state")>55) return "Centralist Loyalist";
+      if(R("civic")>75) return "Neo-Monarchist";
+      if(R("state")>70 && R("mil")>60) return "Decentralist Civic-Check";
+      return "Moderate Loyalist";
+    }
+
+    // State
+    let idx=0;
+    const answers = new Array(QUESTIONS.length).fill(null);
+
+    const $ = (id)=>document.getElementById(id);
+    const qnum=$("qnum"), qtext=$("qtext"), pbar=$("pbar"), pct=$("pct");
+    const quizView=$("quiz-view"), resultView=$("result-view");
+    const axesPreview=$("axes-preview"), axesBars=$("axes-bars"), closest=$("closest");
+
+    // Init axis preview
+    function drawAxisPreview(){
+      axesPreview.innerHTML="";
+      AXES.forEach(ax=>{
+        const el=document.createElement("div");
+        el.className="axis";
+        el.innerHTML=`
+          <h3>${ax.left} <span class="muted">↔</span> ${ax.right}</h3>
+          <div class="barrow">
+            <span class="tag">${ax.tagL}</span>
+            <div class="barwrap"><div class="barL" style="width:50%"></div></div>
+            <span class="tag">${ax.tagR}</span>
+          </div>`;
+        axesPreview.appendChild(el);
+      });
+    }
+
+    function setQuestion(i){
+      const q=QUESTIONS[i];
+      qnum.textContent=`Question ${i+1} of ${QUESTIONS.length}`;
+      qtext.textContent=q.t;
+      const done=answers.filter(a=>a!==null).length;
+      const pr=Math.round(done/QUESTIONS.length*100);
+      pbar.style.width=pr+"%"; pct.textContent=pr+"%";
+    }
+
+    function choose(val){
+      answers[idx]=Number(val); // -2..+2
+      // Advance
+      if(idx<QUESTIONS.length-1){ idx++; setQuestion(idx); }
+      else finish();
+    }
+
+    function back(){
+      if(idx>0){ idx--; setQuestion(idx); }
+    }
+
+    function computeVector(){
+      const totals={}, counts={};
+      AXES.forEach(a=>{totals[a.key]=0; counts[a.key]=0;});
+      QUESTIONS.forEach((q,i)=>{
+        const resp=answers[i];
+        if(resp===null) return;
+        // Map choice (-2..+2) * weight (-1/ +1)
+        const delta = resp * q.w;
+        totals[q.a]+=delta; counts[q.a]+=2; // max magnitude per question: 2
+      });
+      // Normalize to 0..100 with 50 neutral baseline
+      const vec={};
+      AXES.forEach(a=>{
+        // range per axis: questions*2 (if all Strongly Agree to right)
+        const qn = QUESTIONS.filter(q=>q.a===a.key).length;
+        const max = qn * 2;
+        const score = totals[a.key]; // negative => left; positive => right
+        const right = Math.round(((score + max) / (2*max)) * 100); // 0..100
+        vec[a.key]=right; // right end percentage
+      });
+      return vec;
+    }
+
+    function finish(){
+      const vec=computeVector();
+      const search = new URLSearchParams();
+      AXES.forEach(a=>search.set(a.key, String(vec[a.key])));
+      history.replaceState(null,"", location.pathname + "?" + search.toString());
+      renderResults(vec);
+      quizView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+    }
+
+    function renderBars(container, vec){
+      container.innerHTML="";
+      AXES.forEach(a=>{
+        const right = vec[a.key];
+        const left = 100 - right;
+        const row = document.createElement("div");
+        row.className="axis";
+        row.innerHTML = `
+          <h3>${a.left} <span class="muted">↔</span> ${a.right}</h3>
+          <div class="barrow">
+            <span class="tag">${a.tagL}</span>
+            <div class="barwrap">
+              <div class="barL" style="width:${left}%"></div>
+            </div>
+            <span class="tag">${left}%</span>
+          </div>
+          <div class="barrow" style="margin-top:8px">
+            <span class="tag">${a.tagR}</span>
+            <div class="barwrap">
+              <div class="barR" style="width:${right}%"></div>
+            </div>
+            <span class="tag">${right}%</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function dist(a,b){
+      // Cosine distance on 6D
+      const keys=AXES.map(x=>x.key);
+      let dot=0,na=0,nb=0;
+      keys.forEach(k=>{
+        const x=(a[k]-50), y=(b[k]-50); // center vectors
+        dot+=x*y; na+=x*x; nb+=y*y;
+      });
+      const d = (na===0||nb===0)? 1 - (dot===0?0:0) : 1 - (dot/(Math.sqrt(na)*Math.sqrt(nb)));
+      return d;
+    }
+
+    function findClosest(vec){
+      let best=null, bestD=1e9;
+      FIGURES.forEach(f=>{
+        const d = dist(vec, f.vec);
+        if(d<bestD){ best=f; bestD=d; }
+      });
+      return best;
+    }
+
+    function renderClosest(vec){
+      const c=findClosest(vec);
+      closest.innerHTML = `
+        <div class="badge"><span>🎯 Closest Match</span><span class="mono">${c.name}</span></div>
+        <div class="muted" style="margin-top:8px">${c.blurb}</div>
+        <div class="sep"></div>
+        <div class="badge"><span>🧭 Ideology</span><span class="mono">${labelIdeology(vec)}</span></div>
+      `;
+    }
+
+    function renderResults(vec){
+      renderBars(axesBars, vec);
+      renderClosest(vec);
+    }
+
+    function loadFromQuery(){
+      const p = new URLSearchParams(location.search);
+      if(!p.has("species")) return false;
+      const vec={};
+      let ok=true;
+      AXES.forEach(a=>{
+        const v = Number(p.get(a.key));
+        if(Number.isNaN(v)) ok=false; else vec[a.key]=Math.max(0, Math.min(100, Math.round(v)));
+      });
+      if(!ok) return false;
+      renderResults(vec);
+      quizView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      return true;
+    }
+
+    // Wire events
+    document.querySelectorAll(".pill").forEach(b=>b.addEventListener("click", e=>choose(e.target.dataset.choice)));
+    $("btn-back").addEventListener("click", back);
+    $("btn-retake").addEventListener("click", ()=>{ location.href = location.pathname; });
+    $("btn-restart").addEventListener("click", ()=>{ location.href = location.pathname; });
+    $("btn-copyvec").addEventListener("click", ()=>{
+      const vec=computeVector();
+      const txt = JSON.stringify(vec);
+      navigator.clipboard.writeText(txt).then(()=>alert("Copied vector to clipboard:\n"+txt));
+    });
+    $("btn-share").addEventListener("click", ()=>{
+      const vec=computeVector();
+      const params=new URLSearchParams();
+      AXES.forEach(a=>params.set(a.key, vec[a.key]));
+      const url = location.origin + location.pathname + "?" + params.toString();
+      navigator.clipboard.writeText(url).then(()=>alert("Shareable result link copied!"));
+    });
+
+    // Boot
+    drawAxisPreview();
+    if(!loadFromQuery()){
+      setQuestion(idx);
+    }
+  </script>
+</body>
+</html>
